@@ -617,7 +617,19 @@ class Import extends ImportExport
             $fileRecord = &$this->dat['records']['sys_file:' . $sysFileUid]['data'];
 
             $temporaryFile = null;
-            $temporaryFilePath = $temporaryFolder . '/' . $fileRecord['sha1'];
+            $fileSha1 = (string)($fileRecord['sha1'] ?? '');
+            // The sha1 is taken verbatim from the (untrusted) import file and used as the
+            // temporary file name below. Reject anything that is not a plain sha1 hash so a
+            // crafted value like "../../../file" cannot escape the temporary folder.
+            if (preg_match('/^[0-9a-f]{40}$/', $fileSha1) !== 1) {
+                $this->addError(sprintf(
+                    'Error: Invalid sha1 "%s" for record "sys_file:%s", the file was skipped.',
+                    $fileSha1,
+                    $sysFileUid
+                ));
+                continue;
+            }
+            $temporaryFilePath = $temporaryFolder . '/' . $fileSha1;
 
             if ($this->isFilesSavedOutsideImportFile) {
                 if (is_file($temporaryFilePath) && sha1_file($temporaryFilePath) === $fileRecord['sha1']) {
