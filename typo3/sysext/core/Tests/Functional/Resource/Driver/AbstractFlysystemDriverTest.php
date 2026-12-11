@@ -447,6 +447,17 @@ final class AbstractFlysystemDriverTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function streamFileQuotesTheDownloadNameOfTheContentDispositionHeader(): void
+    {
+        file_put_contents($this->baseDirectory . '/file.txt', 'content');
+        $response = $this->getSubject()->streamFile('/file.txt', [
+            'as_download' => true,
+            'filename_overwrite' => 'in"voice.pdf',
+        ]);
+        self::assertSame('attachment; filename="in\\"voice.pdf"', $response->getHeaderLine('Content-Disposition'));
+    }
+
+    #[Test]
     public function getPermissionsReflectsWritableCapability(): void
     {
         file_put_contents($this->baseDirectory . '/file.txt', '');

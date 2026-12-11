@@ -1885,7 +1885,7 @@ class ResourceStorage implements ResourceStorageInterface
         $stream = new FalDumpFileContentsDecoratorStream($file->getIdentifier(), $this->driver, $file->getSize());
         $fileInfo = $this->driver->getFileInfoByIdentifier($file->getIdentifier(), ['mtime']);
         $headers = [
-            'Content-Disposition' => $contentDisposition . '; filename="' . $downloadName . '"',
+            'Content-Disposition' => $contentDisposition . '; filename="' . addcslashes($downloadName, '"\\') . '"',
             'Content-Type' => $overrideMimeType ?: $file->getMimeType(),
             'Content-Length' => (string)$file->getSize(),
             'Last-Modified' => gmdate('D, d M Y H:i:s', array_pop($fileInfo)) . ' GMT',
