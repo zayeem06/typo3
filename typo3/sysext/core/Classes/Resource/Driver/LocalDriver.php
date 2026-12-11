@@ -694,7 +694,7 @@ class LocalDriver extends AbstractFlysystemDriver
             new SelfEmittableLazyOpenStream($filePath),
             200,
             [
-                'Content-Disposition' => $contentDisposition . '; filename="' . $downloadName . '"',
+                'Content-Disposition' => $contentDisposition . '; filename="' . addcslashes($downloadName, '"\\') . '"',
                 'Content-Type' => $mimeType,
                 'Content-Length' => (string)$fileInfo['size'],
                 'Last-Modified' => gmdate('D, d M Y H:i:s', $fileInfo['mtime']) . ' GMT',

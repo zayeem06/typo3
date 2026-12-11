@@ -1362,4 +1362,15 @@ final class LocalDriverTest extends FunctionalTestCase
         self::assertTrue($subject->folderExists('/' . $folderName . '/'));
         self::assertTrue($subject->deleteFolder('/' . $folderName . '/'));
     }
+
+    #[Test]
+    public function streamFileQuotesTheDownloadNameOfTheContentDispositionHeader(): void
+    {
+        file_put_contents($this->baseDirectory . '/file.txt', 'content');
+        $response = $this->getDefaultInitializedSubject()->streamFile('/file.txt', [
+            'as_download' => true,
+            'filename_overwrite' => 'in"voice.pdf',
+        ]);
+        self::assertSame('attachment; filename="in\\"voice.pdf"', $response->getHeaderLine('Content-Disposition'));
+    }
 }
